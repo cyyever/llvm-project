@@ -66,7 +66,7 @@ public:
       Flags |= InlineAsm::Extra_MayUnwind;
     if (CB.isConvergent())
       Flags |= InlineAsm::Extra_IsConvergent;
-    Flags |= IA->getDialect() * InlineAsm::Extra_AsmDialect;
+    Flags |= unsigned(IA->getDialect()) * unsigned(InlineAsm::Extra_AsmDialect);
   }
 
   void update(const TargetLowering::AsmOperandInfo &OpInfo) {
