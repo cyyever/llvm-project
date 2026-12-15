@@ -614,6 +614,16 @@ ExceptionAnalyzer::ExceptionInfo ExceptionAnalyzer::throwsException(
   return Finish(Result);
 }
 
+static const Type *getStdBadAlloc(const ASTContext &Ctx) {
+  const TranslationUnitDecl *TU = Ctx.getTranslationUnitDecl();
+  for (const NamedDecl *D : TU->lookup(&Ctx.Idents.get("std")))
+    if (const auto *NS = dyn_cast<NamespaceDecl>(D))
+      for (const NamedDecl *B : NS->lookup(&Ctx.Idents.get("bad_alloc")))
+        if (const auto *RD = dyn_cast<CXXRecordDecl>(B))
+          return Ctx.getCanonicalTagType(RD).getTypePtr();
+  return nullptr;
+}
+
 /// Analyzes a single statement on it's throwing behaviour. This is in principle
 /// possible except some 'Unknown' functions are called.
 ExceptionAnalyzer::ExceptionInfo ExceptionAnalyzer::throwsException(
@@ -732,6 +742,12 @@ ExceptionAnalyzer::ExceptionInfo ExceptionAnalyzer::throwsException(
           throwsException(Construct->getConstructor(), Caught, CallStack,
                           Construct->getBeginLoc(), Analysis);
       Results.merge(Excs);
+    } else if (const auto *New = dyn_cast<CXXNewExpr>(St)) {
+      const FunctionDecl *Op = New->getOperatorNew();
+      if (Op && canThrow(Op)) {
+        if (const Type *BadAlloc = getStdBadAlloc(Op->getASTContext()))
+          Results.registerException(BadAlloc, {New->getBeginLoc(), CallStack});
+      }
     }
   }
   return Results;
