@@ -26,6 +26,7 @@
 #include "StringViewConversionsCheck.h"
 #include "TriviallyDestructibleCheck.h"
 #include "TypePromotionInMathFnCheck.h"
+#include "UnnecessaryConstRefParamCheck.h"
 #include "UnnecessaryCopyInitializationCheck.h"
 #include "UnnecessaryValueParamCheck.h"
 #include "UseStdMoveCheck.h"
@@ -72,6 +73,8 @@ public:
         "performance-trivially-destructible");
     CheckFactories.registerCheck<TypePromotionInMathFnCheck>(
         "performance-type-promotion-in-math-fn");
+    CheckFactories.registerCheck<UnnecessaryConstRefParamCheck>(
+        "performance-unnecessary-const-ref-param");
     CheckFactories.registerCheck<UnnecessaryCopyInitializationCheck>(
         "performance-unnecessary-copy-initialization");
     CheckFactories.registerCheck<UnnecessaryValueParamCheck>(
