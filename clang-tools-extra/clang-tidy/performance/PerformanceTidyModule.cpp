@@ -14,6 +14,7 @@
 #include "ImplicitConversionInLoopCheck.h"
 #include "InefficientAlgorithmCheck.h"
 #include "InefficientStringConcatenationCheck.h"
+#include "InefficientSubstrCheck.h"
 #include "InefficientVectorOperationCheck.h"
 #include "MoveConstArgCheck.h"
 #include "MoveConstructorInitCheck.h"
@@ -25,6 +26,7 @@
 #include "NoexceptSwapCheck.h"
 #include "PreferSingleCharOverloadsCheck.h"
 #include "StringViewConversionsCheck.h"
+#include "SubstrSelfAssignmentCheck.h"
 #include "TriviallyDestructibleCheck.h"
 #include "TypePromotionInMathFnCheck.h"
 #include "UnnecessaryConstRefParamCheck.h"
@@ -51,6 +53,8 @@ public:
         "performance-inefficient-algorithm");
     CheckFactories.registerCheck<InefficientStringConcatenationCheck>(
         "performance-inefficient-string-concatenation");
+    CheckFactories.registerCheck<InefficientSubstrCheck>(
+        "performance-inefficient-substr");
     CheckFactories.registerCheck<InefficientVectorOperationCheck>(
         "performance-inefficient-vector-operation");
     CheckFactories.registerCheck<MoveConstArgCheck>(
@@ -72,6 +76,8 @@ public:
         "performance-prefer-single-char-overloads");
     CheckFactories.registerCheck<StringViewConversionsCheck>(
         "performance-string-view-conversions");
+    CheckFactories.registerCheck<SubstrSelfAssignmentCheck>(
+        "performance-substr-self-assignment");
     CheckFactories.registerCheck<TriviallyDestructibleCheck>(
         "performance-trivially-destructible");
     CheckFactories.registerCheck<TypePromotionInMathFnCheck>(
