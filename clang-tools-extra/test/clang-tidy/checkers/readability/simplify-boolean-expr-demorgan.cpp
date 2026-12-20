@@ -106,3 +106,34 @@ void foo(bool A1, bool A2, bool A3, bool A4) {
   // CHECK-FIXES-NEXT: X = A1 || (A2 && A3);
   // CHECK-FIXES-NEXT: X = A1 && (A2 || A3);
 }
+
+bool outside(double d) {
+  return !(d >= 5. && d <= 7.);
+  // CHECK-MESSAGES-RELAXED: :[[@LINE-1]]:10: warning: boolean expression can be simplified
+  // CHECK-FIXES-RELAXED: return !(d >= 5.) || !(d <= 7.);
+}
+
+bool mixed(int i, double d, bool flag) {
+  return !(i < d && !flag);
+  // CHECK-MESSAGES: :[[@LINE-1]]:10: warning: boolean expression can be simplified
+  // CHECK-FIXES: return !(i < d) || flag;
+}
+
+bool equality(double x, double y) {
+  return !(x == 5. || y != 7.);
+  // CHECK-MESSAGES: :[[@LINE-1]]:10: warning: boolean expression can be simplified
+  // CHECK-FIXES: return x != 5. && y == 7.;
+}
+
+bool parenthesized(double d, bool flag) {
+  return !((d < 5.) && !flag);
+  // CHECK-MESSAGES: :[[@LINE-1]]:10: warning: boolean expression can be simplified
+  // CHECK-FIXES: return !(d < 5.) || flag;
+}
+
+#define LIMIT 7.
+bool macroOperand(double d, bool flag) {
+  return !(d < LIMIT && !flag);
+  // CHECK-MESSAGES: :[[@LINE-1]]:10: warning: boolean expression can be simplified
+  // CHECK-FIXES: return !(d < LIMIT && !flag);
+}
